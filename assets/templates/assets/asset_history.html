@@ -1,0 +1,62 @@
+{% extends "assets/base.html" %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="fw-bold">History for: {{ asset.name }}</h1>
+    <a href="{% url 'asset-list' %}" class="btn btn-secondary shadow-sm">Back to Assets</a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-12">
+        <div class="card shadow-sm border-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 text-center">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Date Modified</th>
+                            <th>Action</th>
+                            <th>Modified By</th>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Cost</th>
+                            <th>Assigned To</th>
+                            <th>Revert</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in history_records %}
+                        <tr>
+                            <td>{{ record.history_date|date:"M d, Y H:i" }}</td>
+                            <td>
+                                {% if record.history_type == '+' %}
+                                    <span class="badge bg-success">Created</span>
+                                {% elif record.history_type == '~' %}
+                                    <span class="badge bg-warning text-dark">Updated</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Deleted</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ record.history_user.username|default:"System" }}</td>
+                            <td>{{ record.name }}</td>
+                            <td>{{ record.get_asset_type_display }}</td>
+                            <td>${{ record.cost }}</td>
+                            <td>{{ record.assigned_to.username|default:"Unassigned" }}</td>
+                            <td>
+                                {% if forloop.first %}
+                                    <span class="text-muted small">Current</span>
+                                {% else %}
+                                    <form method="POST" action="{% url 'asset-revert' asset.pk record.history_id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Rollback Here</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

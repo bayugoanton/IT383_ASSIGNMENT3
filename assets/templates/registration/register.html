@@ -1,0 +1,134 @@
+{% extends "assets/base.html" %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-center" style="min-height: 85vh;">
+    <div class="col-12 col-md-11 col-lg-10">
+        <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+            
+            <div class="card-header bg-primary text-white text-center py-2">
+                <h4 class="fw-bold mb-0">User Registration</h4>
+                <p class="mb-0" style="font-size: 0.75rem; opacity: 0.8;">Setup account identity and security</p>
+            </div>
+            
+            <div class="card-body px-4 py-3"> <form method="post" id="regForm">
+                    {% csrf_token %}
+                    
+                    <div class="row g-4"> <div class="col-md-6 border-end">
+                            <h6 class="text-primary fw-bold mb-3 small text-uppercase shadow-none"><i class="bi bi-person-badge me-2"></i>Account Identity</h6>
+                            
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold text-muted mb-0">Username</label>
+                                {{ form.username }}
+                                {% if form.username.help_text %}
+                                    <div class="form-text text-muted mt-0" style="font-size: 0.65rem; line-height: 1.1;">
+                                        {{ form.username.help_text|safe }}
+                                    </div>
+                                {% endif %}
+                                {% for error in form.username.errors %}<div class="text-danger" style="font-size: 0.7rem;">{{ error }}</div>{% endfor %}
+                            </div>
+
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold text-muted mb-0">System Role</label>
+                                {{ form.role }}
+                                {% for error in form.role.errors %}<div class="text-danger" style="font-size: 0.7rem;">{{ error }}</div>{% endfor %}
+                            </div>
+
+                            <div class="mb-1">
+                                <label class="form-label small fw-bold text-muted mb-0">Email Address</label>
+                                {{ form.email }}
+                                {% for error in form.email.errors %}<div class="text-danger" style="font-size: 0.7rem;">{{ error }}</div>{% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <h6 class="text-primary fw-bold mb-3 small text-uppercase"><i class="bi bi-shield-lock me-2"></i>Security Credentials</h6>
+                            
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold text-muted mb-0">Password</label>
+                                <div class="input-group input-group-sm">
+                                    {{ form.password1 }}
+                                    <button class="btn btn-outline-secondary border-start-0" type="button" onclick="togglePassword('id_password1', this)">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                                {% if form.password1.help_text %}
+                                    <div class="form-text text-muted mt-0" style="font-size: 0.65rem; line-height: 1.1;">
+                                        {{ form.password1.help_text|safe }}
+                                    </div>
+                                {% endif %}
+                                {% for error in form.password1.errors %}<div class="text-danger" style="font-size: 0.7rem;">{{ error }}</div>{% endfor %}
+                            </div>
+
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold text-muted mb-0">Confirm Password</label>
+                                <div class="input-group input-group-sm">
+                                    {{ form.password2 }}
+                                    <button class="btn btn-outline-secondary border-start-0" type="button" onclick="togglePassword('id_password2', this)">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                                {% for error in form.password2.errors %}<div class="text-danger" style="font-size: 0.7rem;">{{ error }}</div>{% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border-top mt-3 pt-3">
+                        <div class="row align-items-center">
+                            <div class="col-md-6 offset-md-3">
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-primary fw-bold shadow-sm py-2">
+                                        <i class="bi bi-check-circle me-2"></i>Register Account
+                                    </button>
+                                </div>
+                                <div class="text-center mt-2">
+                                    <p class="small text-muted mb-0">
+                                         Already have an account? 
+                                        <a href="{% url 'login' %}" class="text-primary fw-bold text-decoration-none">Login Here</a>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1. Style all inputs with visible borders, small size, and light background
+    document.querySelectorAll('#regForm input, #regForm select').forEach(el => {
+        el.classList.add('form-control', 'form-control-sm', 'bg-light', 'border', 'border-secondary-subtle');
+        
+        // Add dynamic placeholders if they don't exist
+        if((el.type === 'text' || el.type === 'password') && !el.placeholder) {
+            el.placeholder = "Enter " + el.name;
+        }
+    });
+
+    // 2. Remove the 'Administrator' option from the Role dropdown
+    const roleSelect = document.querySelector('select[name="role"]');
+    if (roleSelect) {
+        Array.from(roleSelect.options).forEach(option => {
+            // Checks both the display text and the value for 'admin' or 'administrator'
+            if (option.text.toLowerCase().includes('admin') || option.value.toLowerCase().includes('admin')) {
+                option.remove();
+            }
+        });
+    }
+
+    // 3. Password Visibility Toggle Function
+    function togglePassword(fieldId, btn) {
+        const input = document.getElementById(fieldId);
+        const icon = btn.querySelector('i');
+        
+        if (input && input.type === "password") {
+            input.type = "text";
+            icon.classList.replace('bi-eye', 'bi-eye-slash');
+        } else if (input) {
+            input.type = "password";
+            icon.classList.replace('bi-eye-slash', 'bi-eye');
+        }
+    }
+</script>
+{% endblock %}

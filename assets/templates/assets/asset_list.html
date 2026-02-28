@@ -1,0 +1,102 @@
+{% extends "assets/base.html" %}
+
+{% block content %}
+    <div class="mb-4 d-flex justify-content-between align-items-center">
+        <h1 class="fw-bold">Corporate Assets</h1>
+        {% if user.is_manager_or_admin %}
+        <a href="{% url 'export-assets-csv' %}" class="btn btn-success shadow-sm">
+            <i class="bi bi-download me-1"></i> Export to CSV
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="mb-4">
+        <form method="GET" class="row g-3 p-3 bg-light rounded shadow-sm border">
+            <div class="col-auto">
+                <input type="text" name="search" class="form-control" placeholder="Search name or user..." value="{{ request.GET.search }}">
+            </div>
+            <div class="col-auto">
+                <select name="asset_type" class="form-select">
+                    <option value="">All Types</option>
+                    {% for code, display in asset_types %}
+                        <option value="{{ code }}" {% if request.GET.asset_type == code %}selected{% endif %}>
+                            {{ display }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">Search</button>
+                <a href="{% url 'asset-list' %}" class="btn btn-outline-secondary">Clear</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-12">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 text-center">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Asset Name</th>
+                                <th>Type</th>
+                                <th>Cost</th>
+                                <th>Assigned To</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for asset in assets %}
+                            <tr>
+                                <td class="fw-bold">{{ asset.name }}</td>
+                                <td><span class="badge bg-secondary text-uppercase">{{ asset.get_asset_type_display }}</span></td>
+                                <td>${{ asset.cost }}</td>
+                                <td>{{ asset.assigned_to.username|default:"Unassigned" }}</td>
+                                <td>
+                                    <div class="btn-group shadow-sm">
+                                        {% if user.is_manager_or_admin %}
+                                            <a href="{% url 'asset-update' asset.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                                            <a href="{% url 'asset-delete' asset.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                                            <a href="{% url 'asset-history' asset.pk %}" class="btn btn-info btn-sm text-white">History</a>
+                                            <a href="{% url 'maintenance-create' asset.pk %}" class="btn btn-outline-primary btn-sm">Maintenance</a>
+                                        {% else %}
+                                            <button class="btn btn-secondary btn-sm disabled" style="cursor: not-allowed;">View Only</button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">No assets found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {% if is_paginated %}
+            <nav>
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.asset_type %}&asset_type={{ request.GET.asset_type }}{% endif %}">Previous</a>
+                        </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+                    </li>
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.asset_type %}&asset_type={{ request.GET.asset_type }}{% endif %}">Next</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

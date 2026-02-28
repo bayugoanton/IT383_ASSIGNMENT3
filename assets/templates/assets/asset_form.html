@@ -1,0 +1,73 @@
+{% extends "assets/base.html" %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-center" style="min-height: 80vh;">
+    <div class="col-12 col-md-10 col-lg-9">
+        <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+            
+            <div class="card-header bg-primary text-white py-3 px-4 d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="fw-bold mb-0">
+                        {% if form.instance.pk %}<i class="bi bi-pencil-square me-2"></i>Edit Asset{% else %}<i class="bi bi-plus-circle me-2"></i>New Asset{% endif %}
+                    </h4>
+                    <p class="small mb-0 opacity-75">Update corporate inventory details</p>
+                </div>
+                <a href="{% url 'asset-list' %}" class="btn btn-sm btn-outline-light border-0">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            </div>
+            
+            <div class="card-body p-4 p-md-5">
+                <form method="post" id="assetForm">
+                    {% csrf_token %}
+                    
+                    <div class="row g-4">
+                        {% for field in form %}
+                            <div class="{% if field.name == 'name' or field.name == 'description' %}col-12{% else %}col-md-6{% endif %}">
+                                <div class="mb-2">
+                                    <label class="form-label small fw-bold text-muted mb-1">
+                                        {{ field.label }}
+                                    </label>
+                                    
+                                    {{ field }}
+                                    
+                                    {% if field.help_text %}
+                                        <div class="form-text mt-1 text-muted" style="font-size: 0.65rem;">
+                                            {{ field.help_text|safe }}
+                                        </div>
+                                    {% endif %}
+                                    
+                                    {% for error in field.errors %}
+                                        <div class="text-danger fw-bold mt-1" style="font-size: 0.75rem;">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="border-top mt-4 pt-4 text-end">
+                        <a href="{% url 'asset-list' %}" class="btn btn-light border px-4 me-2">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-5 fw-bold shadow-sm">
+                            {% if form.instance.pk %}Update Asset{% else %}Save Asset{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Injects the same consistent styling with visible borders
+    document.querySelectorAll('#assetForm input, #assetForm select, #assetForm textarea').forEach(el => {
+        el.classList.add('form-control', 'form-control-sm', 'bg-light', 'border', 'border-secondary-subtle');
+        
+        // If it's a textarea (Description), give it a specific height for "one-screen" fit
+        if (el.tagName.toLowerCase() === 'textarea') {
+            el.setAttribute('rows', '3');
+        }
+    });
+</script>
+{% endblock %}
